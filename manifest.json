@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "bloom — a tiny kitchen for your agent",
+  "version": "0.1.0",
+  "description": "Cooks a little meal while your AI agent works. Courses come out as it goes, a ding when it's done, and the bill is your credit usage.",
+  "action": { "default_title": "Open bloom" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["sidePanel", "storage"],
+  "background": { "service_worker": "background.js" }
+}

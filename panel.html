@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bloom — a tiny kitchen for your agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="wobA" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.8" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="wobB" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.8" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+</svg>
+<div class="frame">
+<div id="app" class="panel">
+  <header class="top">
+    <div class="logo" id="logo"><span>bloom</span></div>
+    <nav class="tabs">
+      <button class="tab on" data-action="tab" data-tab="kitchen">kitchen</button>
+      <button class="tab" data-action="tab" data-tab="cookbook">cookbook</button>
+    </nav>
+    <button class="snd" id="snd" data-action="sound" aria-label="Toggle the ding sound">ding: on</button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="overlay" class="overlay" hidden></div>
+</div>
+<script src="art.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
