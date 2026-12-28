@@ -1,4 +1,4 @@
-# bloom 🍳 — a tiny kitchen for your agent
+# simmer 🍳 — a tiny kitchen for your agent
 
 A Chrome side-panel extension that cooks a little meal while your AI agent works.
 
