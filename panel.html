@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bloom — a tiny kitchen for your agent</title>
+<title>simmer — a tiny kitchen for your agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&family=Courier+Prime:wght@400;700&display=swap">
@@ -20,13 +20,21 @@
 <div class="frame">
 <div id="app" class="panel">
   <header class="top">
-    <div class="logo" id="logo"><span>bloom</span></div>
+    <div class="logo" id="logo"><span>simmer</span></div>
     <nav class="tabs">
       <button class="tab on" data-action="tab" data-tab="kitchen">kitchen</button>
       <button class="tab" data-action="tab" data-tab="cookbook">cookbook</button>
     </nav>
     <button class="snd" id="snd" data-action="sound" aria-label="Toggle the ding sound">ding: on</button>
   </header>
+  <section class="connection" aria-label="Agent connection">
+    <label for="agent-mode">agent</label>
+    <select id="agent-mode"><option value="demo">Demo</option><option value="claude">Claude Code</option></select>
+    <div id="claude-connection" hidden>
+      <div class="pair-row"><input id="pair-key" type="password" placeholder="Pairing key from the bridge" aria-label="Bridge pairing key" autocomplete="off"><button class="btn" id="connect-agent">Connect</button></div>
+      <p id="connection-status" role="status">Start the bridge and paste its pairing key.</p>
+    </div>
+  </section>
   <main id="view"></main>
 </div>
 <div id="overlay" class="overlay" hidden></div>

@@ -1,0 +1,6 @@
+.simmer/
+.claude/settings.local.json
+.claude/settings.local.json.simmer-backup-*
+intellij-plugin/build/
+intellij-plugin/dist/
+

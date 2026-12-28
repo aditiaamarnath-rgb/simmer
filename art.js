@@ -1,5 +1,5 @@
-/* bloom — hand-drawn art kit (all original SVG) */
-window.Bloom = (() => {
+/* simmer — hand-drawn art kit (all original SVG) */
+window.Simmer = (() => {
   const K = 'class="k"';
   const INK = '#5b4031';
   const hexToRgb = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };

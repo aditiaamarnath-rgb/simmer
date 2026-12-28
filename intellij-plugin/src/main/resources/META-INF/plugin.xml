@@ -1,0 +1,17 @@
+<idea-plugin>
+  <id>dev.simmer.intellij</id>
+  <name>Simmer</name>
+  <version>0.2.0</version>
+  <vendor>Simmer</vendor>
+  <description><![CDATA[
+    A tiny kitchen inside IntelliJ that cooks while Claude Code works.
+    Connects to the local Simmer bridge and displays token usage, meals and recipe cards.
+  ]]></description>
+  <idea-version since-build="253.30387.90" until-build="253.*"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.jcef</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Simmer" anchor="right" icon="/icons/simmer.svg"
+                factoryClass="dev.simmer.intellij.SimmerToolWindowFactory"/>
+  </extensions>
+</idea-plugin>

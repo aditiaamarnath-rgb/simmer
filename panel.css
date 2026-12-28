@@ -92,6 +92,14 @@ main { padding: 14px; }
 .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .presets .btn { flex-direction: column; gap: 0; padding: 7px 8px; line-height: 1.1; }
 .row2 { display: flex; gap: 8px; } .row2 .btn { flex: 1; }
+.connection { padding: 8px 14px; border-bottom: 1px dashed #cdb9a5; }
+.connection select, .connection input { font: inherit; color: var(--ink); background: #fffaf0; border: 1px solid #cdb9a5; border-radius: 6px; padding: 4px 6px; }
+.connection select { margin-left: 8px; }
+.pair-row { display: flex; gap: 6px; margin-top: 8px; }
+.pair-row input { min-width: 0; flex: 1; font-size: 13px; }
+.pair-row .btn { font-size: 14px; padding: 4px 8px; }
+#connection-status { font-size: 12px; margin: 6px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.live-note { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
 
 /* stage animations */
 .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .45s ease-in-out infinite alternate; }
