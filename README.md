@@ -5,8 +5,25 @@ A tiny kitchen that cooks while your AI agent works, available inside IntelliJ I
 - **One surprise dish per prompt.** You don't choose. All 20 dishes come up once before any repeats.
 - **It really cooks.** Each dish has its own steps: lentils go in, turmeric is shaken over, the pot bubbles, the chick stirs, the tadka is poured on top. Steps repeat until your agent is done.
 - **Tokens stay simple.** The running count sits under the dish.
-- **A ding when it's done,** and a wobbling pot when your agent needs you.
+- **A ding when it's done.** The lid lifts off and the finished dish is revealed.
+- **A pause when your agent needs you.** Cooking stops and the chick hops with a "!" until you answer.
 - **A shelf of recent dishes,** with the tokens each one took.
+
+## What's new (December 2026)
+
+**Real agent, real tokens**
+
+- Simmer now follows Claude Code. The first version only had a simulated agent; that remains as Demo mode.
+- `bridge.mjs` is a local server and hook installer that reports progress and token counts, protected by a pairing key.
+- Simmer also runs inside IntelliJ IDEA as a docked tool window, scoped to the open project.
+- Automated tests cover the bridge and the panel, in both Chrome and IDE modes.
+
+**One surprise dish per prompt**
+
+- Each prompt cooks one random dish, replacing the restaurant picker and the multi-course meals.
+- All 20 dishes have their own animated cooking steps, which repeat until the agent finishes.
+- A token count under the dish and a "Recently served" shelf replace the bill, receipt, recipe cards and cookbook.
+- Settings moved behind the pill button at the top right.
 
 ## Use inside IntelliJ IDEA
 
@@ -88,6 +105,14 @@ The bridge listens only on `127.0.0.1:43127`. Its pairing key is saved in the gi
 - **Disable the integration:** select Demo in the settings pill. To stop sending events, remove only the hook entries whose command ends in `bridge.mjs' hook` from the project's `.claude/settings.local.json`. Keep unrelated hooks and settings.
 
 Hook lifecycle and configuration are documented in [Claude Code's hooks reference](https://code.claude.com/docs/en/hooks). The extension's localhost permission follows [Chrome's cross-origin networking requirements](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests).
+
+## Known limitations
+
+- The ding plays only when a dish is finished. When your agent needs you, the alert is visual, so the panel has to be in view.
+- The bridge must be started by hand and keeps runs in memory only.
+- The token total includes cache reads, so it can look large even for a small task.
+- The tests use synthetic events. Interrupting Claude, denying a permission and running tools in parallel still need checking in live sessions.
+- The IntelliJ plugin supports 2025.3 builds only.
 
 ## Files
 
