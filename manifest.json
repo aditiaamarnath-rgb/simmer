@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "simmer — a tiny kitchen for your agent",
-  "version": "0.1.0",
-  "description": "Cooks a little meal while your AI agent works. Courses come out as it goes, a ding when it's done, and the bill is your credit usage.",
+  "version": "0.2.0",
+  "description": "One surprise dish per prompt while your AI agent works. Watch it get chopped, stirred and simmered until your agent is done.",
   "action": { "default_title": "Open simmer" },
   "side_panel": { "default_path": "panel.html" },
   "permissions": ["sidePanel", "storage"],

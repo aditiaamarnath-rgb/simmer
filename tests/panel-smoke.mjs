@@ -66,8 +66,8 @@ try {
   ` });
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: false });
   await call('Page.navigate', { url: ideURL || new URL('../panel.html', import.meta.url).href });
-  await until(`!!document.querySelector('.shop')`);
-  await evaluate(`document.querySelector('.shop').click(); document.querySelector('#agent-mode').value = 'claude'; document.querySelector('#agent-mode').dispatchEvent(new Event('change')); document.querySelector('#pair-key').value = 'test'; document.querySelector('#connect-agent').click();`);
+  await until(`!!document.querySelector('#scene')`);
+  await evaluate(`document.querySelector('#agent-mode').value = 'claude'; document.querySelector('#agent-mode').dispatchEvent(new Event('change')); document.querySelector('#pair-key').value = 'test'; document.querySelector('#connect-agent').click();`);
   const run = { id: 'first', project: '<img src=x onerror="window.injected=true">', status: 'cooking',
     outcome: null, tickets: ['<img src=x onerror="window.injected=true">'], toolCount: 1,
     tokens: 50000, cachedTokens: 10000, available: true };
@@ -75,45 +75,51 @@ try {
     if (ideTest) ideRun = value;
     else await evaluate(`localStorage.setItem('test.run', ${JSON.stringify(JSON.stringify(value))})`);
   };
+  const saved = key => evaluate(`JSON.parse(localStorage.getItem(testPrefix + '${key}') || 'null')`);
+  const meals = n => until(`JSON.parse(localStorage.getItem(testPrefix + 'meals') || '[]').length === ${n}`);
+  await setRun({ ...run, tokens: 5000, cachedTokens: 1000 });
+  await until(`document.querySelector('#tokens').textContent === '5,000'`);
+  const frame = `document.querySelector('#live').innerHTML`;
+  const before = await evaluate(frame), dish = (await saved('liveRun')).dishId;
+  await delay(400);
+  assert.notEqual(await evaluate(frame), before, 'the kitchen is animated');
   await setRun(run);
-  await until(`JSON.parse(localStorage.getItem(testPrefix + 'liveRun') || '{}').tok === 50000`);
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'liveRun')).served.length`), 4);
-  assert.equal(await evaluate(`!!window.injected`), false);
+  await until(`document.querySelector('#tokens').textContent === '50,000'`);
+  // Every dish must draw every one of its cooking steps, on the first pass and when repeating.
+  assert.deepEqual(await evaluate(`Simmer.dishes.flatMap(d => { const n = Simmer.recipes[d.id].acts.length;
+    return [...Array(n * 20)].flatMap((_, i) => { const s = Simmer.frame(d, (i + .5) * Simmer.ACT / 10, i * 137, false); return /NaN|undefined|Infinity/.test(s) ? [d.id + '@' + i / 10] : []; }); })`), []);
+  assert.equal((await saved('liveRun')).dishId, dish, 'one dish per prompt');
+  await setRun({ ...run, status: 'paused' });
+  await until(`document.querySelector('#title').textContent === 'Your agent needs you'`);
   await setRun({ ...run, status: 'done', outcome: 'complete' });
-  await until(`JSON.parse(localStorage.getItem(testPrefix + 'bills') || '[]').length === 1`);
-  const state = await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'liveRun'))`);
-  assert.equal(state.served.length, 5);
-  assert.equal(state.served.reduce((n, course) => n + course.tokens, 0), 50000);
-  assert.equal(state.served.reduce((n, course) => n + course.cached, 0), 10000);
-  await until(`document.querySelector('#overlay').textContent.includes('50,000 tokens')`);
-  assert.equal(await evaluate(`document.querySelector('#overlay').textContent.includes('Dollar cost unavailable')`), true);
+  await meals(1);
+  assert.equal(await evaluate(`!!window.injected`), false);
+  const [meal] = await saved('meals');
+  assert.deepEqual([meal.dishId, meal.tokens, meal.cached], [dish, 50000, 10000]);
+  await evaluate(`document.querySelector('[data-meal]').click()`);
+  assert.equal(await evaluate(`document.querySelector('.note').textContent.includes('50,000 tokens')`), true);
+  assert.equal(await evaluate(`!!window.injected`), false);
   await call('Page.reload');
-  await until(`!!document.querySelector('#st-line')`);
+  await until(`document.querySelector('#title')?.textContent.endsWith('is ready')`);
   await delay(1200);
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'bills')).length`), 1);
-  assert.equal(await evaluate(`Object.values(JSON.parse(localStorage.getItem(testPrefix + 'book'))).reduce((n, dish) => n + dish.count, 0)`), 5);
-  await evaluate(`document.querySelector('[data-action="bill"]').click(); document.querySelector('[data-action="cards"]').click(); document.querySelector('[data-action="again"]').click();`);
-  await delay(1200);
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'bills')).length`), 1, 'order again must not replay a completed live turn');
-  // Exact boundary: 2,500 tokens earns one course, not an empty second course.
+  assert.equal((await saved('meals')).length, 1, 'a finished turn is not served twice');
+  // A new prompt brings a different dish.
   await setRun({ ...run, id: 'second', tokens: 2500, cachedTokens: 500, status: 'done', outcome: 'complete' });
-  await until(`JSON.parse(localStorage.getItem(testPrefix + 'bills')).length === 2`);
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'liveRun')).served.length`), 1);
-  // Interrupted runs with no usage must not invent a token or a recipe.
+  await meals(2);
+  assert.notEqual((await saved('meals'))[0].dishId, dish);
+  // Interrupted runs with no usage must not invent a token or a dish.
   await setRun({ ...run, id: 'third', tokens: 0, cachedTokens: 0, status: 'done', outcome: 'interrupted' });
-  await until(`JSON.parse(localStorage.getItem(testPrefix + 'bills')).length === 3`);
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'liveRun')).served.length`), 0);
-  // The original demo still works after switching back.
-  await evaluate(`document.querySelector('#agent-mode').value = 'demo'; document.querySelector('#agent-mode').dispatchEvent(new Event('change')); document.querySelector('[data-preset="quick"]').click();`);
-  await until(`!!document.querySelector('[data-action="finish"]')`);
-  await delay(200);
-  await evaluate(`document.querySelector('[data-action="finish"]').click()`);
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem(testPrefix + 'bills')).length`), 4);
+  await until(`document.querySelector('#title').textContent === 'Nothing made it to the plate'`);
+  assert.equal((await saved('meals')).length, 2);
+  // Demo mode still works after switching back.
+  await evaluate(`document.querySelector('#agent-mode').value = 'demo'; document.querySelector('#agent-mode').dispatchEvent(new Event('change')); document.querySelector('#demo').click();`);
+  await delay(500);
+  await evaluate(`document.querySelector('#demo').click()`);
+  assert.equal((await saved('meals')).length, 3);
   assert.equal(await evaluate(`window.testError || null`), null);
-  await evaluate(`document.querySelector('#agent-mode').value = 'claude'; document.querySelector('#agent-mode').dispatchEvent(new Event('change'));`);
   const screenshot = await call('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(path.join(os.tmpdir(), 'simmer-panel-smoke.png'), Buffer.from(screenshot.data, 'base64'));
-  console.log('PASS: live progress, token accounting, escaping, reload deduplication, exact boundaries, interrupts and demo mode.');
+  console.log('PASS: cooking animation for every dish, token counts, one dish per prompt, escaping, reload deduplication, interrupts and demo mode.');
   if (ideTest) console.log('IDE mode: real HTTP assets, pairing, CSP, project filtering and project-scoped storage passed.');
   console.log('Screenshot: ' + path.join(os.tmpdir(), 'simmer-panel-smoke.png'));
 } finally {
